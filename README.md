@@ -1,5 +1,4 @@
 # Traffic Volume Prediction 
-# Traffic Volume Prediction
 
 Predict hourly traffic volume on Interstate 94 (Minneapolis–St Paul, USA)
 from time, weather and holiday information.
