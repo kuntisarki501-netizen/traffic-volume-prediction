@@ -23,12 +23,18 @@ of cars per hour from the date, time, weather and holidays.
 - **Licence:** CC BY 4.0. Credit: Hogue, J. (2019). Metro Interstate Traffic
   Volume [Dataset]. UCI Machine Learning Repository.
 
-## Data quality issues found (to fix in Week 2)
-- 17 exact duplicate rows; 7,629 repeated timestamps (only 40,575 unique hours)
-- 2,588 gaps in the timeline; the largest is about 10 months (Aug 2014 – Jun 2015)
-- 10 rows with temperature = 0 K; one rain value of 9,831.3 mm
-- 2 hours with zero traffic
-- Holiday labelled on only 61 rows (needs spreading to the whole day)
+## Data pipeline (Week 2)
+`src/data_pipeline.py` turns the raw data into a clean dataset:
+
+1. Removes 17 exact duplicate rows
+2. Marks impossible values as missing (temperature below 200 K, rain above 100 mm/hour)
+3. Spreads holiday labels from midnight to the whole day and adds `is_holiday`
+4. Keeps one row per hour (averages numbers, keeps the first weather label)
+5. Fills missing values: temperature by time interpolation, rain/snow/clouds with 0
+6. Removes hours with zero traffic (counter failures)
+7. Reports timeline gaps (not filled, to avoid inventing data)
+
+Result: 40,573 clean hourly rows saved to `data/processed/traffic_clean.csv`.
 
 ## Limitations
 - One monitoring station in the USA; not valid for other roads or countries.
@@ -45,12 +51,35 @@ traffic-volume-prediction/
 
 ## How to run
 ```bash
+# 1. Create and activate a virtual environment
 python -m venv .venv
 .venv\Scripts\activate        # Windows
+source .venv/bin/activate     # Mac/Linux
+
+# 2. Install dependencies
 pip install -r requirements.txt
+
+# 3. Run the data pipeline (raw -> clean data)
+python src/data_pipeline.py
+
+# 4. Open the EDA notebook
 jupyter notebook notebooks/01_EDA.ipynb
+```
+
+## Project structure
+```
+traffic-volume-prediction/
+├── data/
+│   ├── raw/             # Raw dataset (in Git)
+│   └── processed/       # Clean dataset (created by the pipeline, not in Git)
+├── notebooks/           # 01_EDA.ipynb
+├── src/
+│   └── data_pipeline.py # Raw -> clean data
+├── requirements.txt
+└── README.md
 ```
 
 ## Progress
 - [x] Week 1: EDA and project scoping
-- [ ] Week 2: Reproducible data pipeline
+- [x] Week 2: Reproducible data pipeline
+- [ ] Week 3: Feature engineering and data versioning
